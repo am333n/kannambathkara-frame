@@ -20,7 +20,8 @@ Everything runs in the browser. Photos are never uploaded anywhere; the only fil
 
 - Live preview of the frame, photo and typed name.
 - One-finger drag repositions the photo; two-finger pinch, mouse wheel, the − / + buttons or the slider zoom it. No instructional “zoom and pinch” helper line is shown.
-- **Name on the banner / ബാനറിലെ പേര്**: typing updates the ribbon in the live preview immediately. Malayalam and Latin names both work; long names shrink to fit (44 px maximum down to 16 px in the full-size frame).
+- **Name on the banner / ബാനറിലെ പേര്**: required. Typing updates the ribbon in the live preview immediately. Malayalam and Latin names both work; long names shrink to fit (44 px maximum down to 16 px in the full-size frame).
+- **Download** and the poster **WhatsApp** button stay disabled until a non-blank name is entered. A helper line under the name field switches from “Enter a name to enable download and sharing” to a confirmation once a name is added; whitespace-only input does not count.
 - **Download / ഡൗൺലോഡ് ചെയ്യൂ** is the primary full-width button below the controls. It exports **1122 × 1402 JPEG at quality 0.92**.
 - Beneath Download there is exactly one secondary button: **Share on WhatsApp / WhatsApp-ൽ പങ്കിടൂ**. It shares the *finished poster* as an image only:
   - **Phones (Web Share API with files):** generates the JPEG and opens the native share sheet with `files: [poster.jpg]`. No caption or text is attached; choosing WhatsApp sends just the image. (This is the only web-standard way to attach a generated image — a `wa.me` link can carry text only.)

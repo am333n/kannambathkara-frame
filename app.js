@@ -37,6 +37,9 @@
     zoomInBtn: $("#zoomInBtn"),
     zoomOutput: $("#zoomOutput"),
     nameInput: $("#nameInput"),
+    nameHint: $("#nameHint"),
+    nameRequiredText: $("#nameRequiredText"),
+    nameReadyText: $("#nameReadyText"),
     downloadBtn: $("#downloadBtn"),
     downloadLabel: $("#downloadLabel"),
     sharePosterBtn: $("#sharePosterBtn"),
@@ -501,6 +504,20 @@
      Screen state
      ------------------------------------------------------------------------ */
 
+  function hasValidName() {
+    return state.name.trim().length > 0;
+  }
+
+  function updateActionAvailability() {
+    const hasName = hasValidName();
+    const blocked = !state.photo || !state.frame || !hasName || state.exporting || state.photoLoading;
+    els.downloadBtn.disabled = blocked;
+    els.sharePosterBtn.disabled = blocked;
+    els.nameRequiredText.hidden = hasName;
+    els.nameReadyText.hidden = !hasName;
+    els.nameHint.classList.toggle("is-ready", hasName);
+  }
+
   function resetToHome() {
     if (state.photo && typeof state.photo.close === "function") state.photo.close();
     state.photo = null;
@@ -513,6 +530,7 @@
     state.name = "";
     els.nameInput.value = "";
     state.screen = "home";
+    updateActionAvailability();
 
     els.editorScreen.hidden = true;
     els.homeScreen.hidden = false;
@@ -525,6 +543,7 @@
     state.screen = "editor";
     els.homeScreen.hidden = true;
     els.editorScreen.hidden = false;
+    updateActionAvailability();
     window.scrollTo(0, 0);
     drawPreview();
     window.requestAnimationFrame(() => {
@@ -877,6 +896,7 @@
     }
 
     state.photoLoading = true;
+    updateActionAvailability();
     els.uploadCta.classList.add("is-busy");
     els.uploadCta.setAttribute("aria-disabled", "true");
     els.changePhotoLabel.classList.add("is-busy");
@@ -916,6 +936,7 @@
       toast(t("toastDecode"), true);
     } finally {
       state.photoLoading = false;
+      updateActionAvailability();
       els.uploadCta.classList.remove("is-busy");
       els.uploadCta.removeAttribute("aria-disabled");
       els.changePhotoLabel.classList.remove("is-busy");
@@ -980,14 +1001,13 @@
 
   function setExportBusy(busy, action = "") {
     state.exporting = busy;
-    els.downloadBtn.disabled = busy;
-    els.sharePosterBtn.disabled = busy;
     els.downloadLabel.textContent = busy && action === "download" ? t("preparingPoster") : t("downloadBtn");
     els.sharePosterLabel.textContent = busy && action === "share" ? t("preparingPoster") : t("sharePosterWhatsApp");
+    updateActionAvailability();
   }
 
   async function downloadPoster() {
-    if (!state.photo || !state.frame || state.exporting) return;
+    if (!state.photo || !state.frame || state.exporting || !hasValidName()) return;
 
     setExportBusy(true, "download");
     try {
@@ -1005,7 +1025,7 @@
   // Not async on purpose: the desktop fallback opens its WhatsApp tab inside the
   // click gesture so popup blockers allow the redirect once the JPEG is ready.
   function handleSharePosterClick() {
-    if (!state.photo || !state.frame || state.photoLoading || state.exporting) return;
+    if (!state.photo || !state.frame || state.photoLoading || state.exporting || !hasValidName()) return;
     const native = canShareFilesNow();
     let popup = null;
     if (!native) {
@@ -1140,6 +1160,7 @@
 
     els.nameInput.addEventListener("input", () => {
       state.name = els.nameInput.value;
+      updateActionAvailability();
       requestDraw();
     });
 
@@ -1178,6 +1199,7 @@
     state.lang = detectInitialLanguage();
     applyTranslations();
     bindEvents();
+    updateActionAvailability();
     state.initPromise = boot();
   }
 
