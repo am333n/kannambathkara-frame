@@ -1,0 +1,12 @@
+# Files kept in GitHub but not served by the Cloudflare Worker / Pages static host
+.git
+.github
+.gitignore
+.nojekyll
+.assetsignore
+README.md
+tools/
+wrangler.jsonc
+assets/frame-source.png
+assets/masjid-illustration.png
+assets/masjid-emblem.png
