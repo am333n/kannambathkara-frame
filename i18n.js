@@ -1,16 +1,15 @@
 /* Kannambathkara Juma Masjid — interface copy (Malayalam default, English optional) */
 window.KJM_I18N = {
   ml: {
-    pageTitle: "കണ്ണമ്പത്ത്കര ജുമാ മസ്ജിദ് | നവീകരണോദ്ഘാടനം",
-    metaDescription: "കണ്ണമ്പത്ത്കര ജുമാ മസ്ജിദിന്റെ നവീകരണോദ്ഘാടന ഫോട്ടോ ഫ്രെയിം. ഫോട്ടോ ചേർത്ത്, പേര് എഴുതി, പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യൂ.",
+    pageTitle: "കണ്ണമ്പത്ത്കര ജുമാ മസ്ജിദ്",
+    metaDescription: "കണ്ണമ്പത്ത്കര ജുമാ മസ്ജിദിന്റെ ഫോട്ടോ ഫ്രെയിം. ഫോട്ടോ ചേർത്ത്, പേര് എഴുതി, പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യൂ.",
     skipLink: "ഉള്ളടക്കത്തിലേക്ക് പോകൂ",
     langLabel: "ഭാഷ",
     brandTitle: "കണ്ണമ്പത്ത്കര ജുമാ മസ്ജിദ്",
-    brandSubPrefix: "നവീകരണോദ്ഘാടനം",
     brandAria: "കണ്ണമ്പത്ത്കര ജുമാ മസ്ജിദ് — പ്രധാന പേജ്",
     shareSiteAria: "ഈ പേജ് പങ്കിടൂ",
     shareWhatsAppAria: "WhatsApp-ൽ പങ്കിടൂ",
-    shareTitle: "കണ്ണമ്പത്ത്കര ജുമാ മസ്ജിദ് — നവീകരണോദ്ഘാടനം",
+    shareTitle: "കണ്ണമ്പത്ത്കര ജുമാ മസ്ജിദ്",
     frameAlt: "കണ്ണമ്പത്ത്കര ജുമാ മസ്ജിദ് നവീകരണോദ്ഘാടന ഫോട്ടോ ഫ്രെയിം",
 
     uploadTitle: "ഫോട്ടോ ചേർക്കൂ",
@@ -34,7 +33,8 @@ window.KJM_I18N = {
     shareSite: "പേജ് പങ്കിടൂ",
     shareWhatsApp: "WhatsApp",
     sharePosterWhatsApp: "WhatsApp-ൽ പങ്കിടൂ",
-    adminLink: "അഡ്മിൻ",
+    footerOrg: "കണ്ണമ്പത്ത്കര ജുമാ മസ്ജിദ്",
+    adminAria: "ഫ്രെയിം എഡിറ്റർ",
 
     toastNotImage: "ഇത് ഒരു ഫോട്ടോ ഫയൽ അല്ല.",
     toastTooBig: "ഫോട്ടോ വളരെ വലുതാണ്. 30 MB-യിൽ ചെറുതായൊന്ന് തിരഞ്ഞെടുക്കൂ.",
@@ -45,22 +45,20 @@ window.KJM_I18N = {
     toastCopied: "സന്ദേശവും ലിങ്കും പകർത്തി — ഇഷ്ടമുള്ളിടത്ത് പങ്കിടൂ.",
     toastCopyFail: "സ്വയം പകർത്താനായില്ല. പേജിന്റെ വിലാസം പകർത്തി പങ്കിടൂ.",
     toastPosterShared: "പങ്കിട്ടു.",
-    toastPosterFallbackCopied: "ചിത്രം ഡൗൺലോഡ് ചെയ്തു, ക്യാപ്ഷൻ പകർത്തി. WhatsApp-ൽ ചിത്രം ചേർത്താൽ പോസ്റ്റ് തയ്യാർ.",
-    toastPosterFallback: "ചിത്രം ഡൗൺലോഡ് ചെയ്തു. WhatsApp-ൽ ചിത്രവും ക്യാപ്ഷനും ചേർക്കൂ.",
+    toastPosterFallback: "ചിത്രം ഡൗൺലോഡ് ചെയ്തു. WhatsApp-ൽ ചിത്രം മാത്രം അയക്കൂ.",
     noscript: "ഈ പേജ് ഉപയോഗിക്കാൻ JavaScript പ്രവർത്തനക്ഷമമാക്കുക."
   },
 
   en: {
-    pageTitle: "Kannambathkara Juma Masjid | Renovation inauguration",
-    metaDescription: "Renovation inauguration photo frame for Kannambathkara Juma Masjid. Add your photo, type your name, and download the poster.",
+    pageTitle: "Kannambathkara Juma Masjid",
+    metaDescription: "Photo frame for Kannambathkara Juma Masjid. Add your photo, type your name, and download the poster.",
     skipLink: "Skip to content",
     langLabel: "Language",
     brandTitle: "Kannambathkara Juma Masjid",
-    brandSubPrefix: "Renovation inauguration",
     brandAria: "Kannambathkara Juma Masjid — home",
     shareSiteAria: "Share this page",
     shareWhatsAppAria: "Share on WhatsApp",
-    shareTitle: "Kannambathkara Juma Masjid — Renovation inauguration",
+    shareTitle: "Kannambathkara Juma Masjid",
     frameAlt: "Kannambathkara Juma Masjid renovation inauguration photo frame",
 
     uploadTitle: "Add your photo",
@@ -84,7 +82,8 @@ window.KJM_I18N = {
     shareSite: "Share page",
     shareWhatsApp: "WhatsApp",
     sharePosterWhatsApp: "Share on WhatsApp",
-    adminLink: "Admin",
+    footerOrg: "Kannambathkara Juma Masjid",
+    adminAria: "Frame editor",
 
     toastNotImage: "That file isn’t a photo.",
     toastTooBig: "That photo is too large. Choose one under 30 MB.",
@@ -95,8 +94,7 @@ window.KJM_I18N = {
     toastCopied: "Message and link copied — share it wherever you like.",
     toastCopyFail: "Couldn’t copy automatically. Share the page address instead.",
     toastPosterShared: "Shared.",
-    toastPosterFallbackCopied: "Image downloaded and caption copied. Attach the image in WhatsApp to finish sharing.",
-    toastPosterFallback: "Image downloaded. Add the image and caption in WhatsApp.",
+    toastPosterFallback: "Image downloaded. Send just the image in WhatsApp.",
     noscript: "Please enable JavaScript to use this page."
   }
 };

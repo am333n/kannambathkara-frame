@@ -880,7 +880,7 @@
       throw new FriendlyError("That repository name doesn’t look right. Use letters, numbers, dots, dashes or underscores.");
     }
     if (!branch || /[\s~^:?*[\]\\]/.test(branch) || branch.startsWith("/") || branch.endsWith("/")) {
-      throw new FriendlyError("That branch name doesn’t look right. Use the branch that GitHub Pages publishes from, usually “main”.");
+      throw new FriendlyError("That branch name doesn’t look right. Use the branch your host publishes from, usually “main”.");
     }
     if (!token) {
       throw new FriendlyError("Paste a fine-grained GitHub token with Contents: Read and write permission for this repository.");
@@ -1476,7 +1476,7 @@
 
       const links = commitUrl ? [{ label: "View commit ↗", href: commitUrl }] : [];
       setSaveMessage(
-        "Published to GitHub. GitHub Pages should refresh within a minute.",
+        "Published to GitHub. Your connected host (Cloudflare or GitHub Pages) should refresh within a minute.",
         "success",
         links
       );

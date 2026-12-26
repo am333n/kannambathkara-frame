@@ -1022,12 +1022,11 @@
     setExportBusy(true, "share");
     try {
       const blob = await buildPosterBlob();
-      const caption = shareMessage();
 
       if (job.native) {
         const file = new File([blob], posterFileName(), { type: "image/jpeg", lastModified: Date.now() });
-        const payload = { files: [file], title: t("shareTitle") };
-        if (caption) payload.text = caption;
+        // Poster sharing sends the finished photo only — no caption or extra text.
+        const payload = { files: [file] };
         try {
           if (typeof navigator.canShare === "function" && !navigator.canShare(payload)) {
             throw new Error("cannot-share-files");
@@ -1042,10 +1041,9 @@
       }
 
       // Desktop / unsupported browsers: Web Share cannot attach files to a
-      // wa.me link, so download the image, copy the caption and open WhatsApp.
+      // wa.me link, so download the image and open WhatsApp with no text.
       triggerDownload(blob, posterFileName());
-      const copied = await copyText(caption);
-      const href = `${WHATSAPP_BASE}${encodeURIComponent(caption)}`;
+      const href = "https://api.whatsapp.com/send";
       let opened = false;
 
       if (job.popup && !job.popup.closed) {
@@ -1062,11 +1060,11 @@
         try {
           window.open(href, "_blank", "noopener");
         } catch (_) {
-          /* popup blocked — the download and copied caption still work */
+          /* popup blocked — the download still works */
         }
       }
 
-      toast(copied ? t("toastPosterFallbackCopied") : t("toastPosterFallback"), false, 6000);
+      toast(t("toastPosterFallback"), false, 6000);
     } catch (error) {
       console.warn("Poster share failed", error);
       toast(t("toastExportFail"), true);

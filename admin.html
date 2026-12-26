@@ -170,7 +170,7 @@
             <span>WhatsApp share message <small><span id="shareCaptionCount">0</span>/2000</small></span>
             <textarea id="shareCaptionInput" rows="7" maxlength="2000" lang="ml" placeholder="പ്രിയപ്പെട്ടവരെ, …"></textarea>
           </label>
-          <p class="field-hint">Attached when someone shares a poster or the page on WhatsApp / the share sheet. The website link is added automatically at the end; the message is never displayed on the site or poster.</p>
+          <p class="field-hint">Used when someone shares the website page on WhatsApp or the share sheet; the website link is added automatically at the end. The finished poster’s WhatsApp share sends the image only, without this message. Nothing here is displayed on the site or poster.</p>
           <label class="field field-spaced">
             <span>Poster file name <small>without .jpg</small></span>
             <input id="downloadNameInput" type="text" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="kannambathkara-juma-masjid-poster">
@@ -187,7 +187,7 @@
             <button class="btn btn-primary" id="saveBtn" type="button" disabled>Publish changes</button>
           </div>
           <p class="form-message" id="saveMessage" role="status" hidden></p>
-          <p class="publish-hint">Publishing commits the frame and <code>config.json</code> to your GitHub repository. The first time, you’ll be asked for a fine-grained token; GitHub Pages then refreshes within a minute.</p>
+          <p class="publish-hint">Publishing commits the frame and <code>config.json</code> to your GitHub repository. The first time, you’ll be asked for a fine-grained token; your connected host (Cloudflare Pages, Workers Builds or GitHub Pages) then refreshes within a minute.</p>
         </div>
       </div>
     </section>

@@ -1,6 +1,6 @@
 # Kannambathkara Juma Masjid — inauguration poster maker
 
-A free, mobile-first campaign page for the renovation inauguration of **Kannambathkara Juma Masjid**. Visitors add a photo, adjust it inside the supplied inauguration frame, type their name into the ribbon banner, download the finished poster as a JPEG, and — on phones — share that poster directly to WhatsApp with the campaign caption attached.
+A free, mobile-first campaign page for the renovation inauguration of **Kannambathkara Juma Masjid**. Visitors add a photo, adjust it inside the supplied inauguration frame, type their name into the ribbon banner, download the finished poster as a JPEG, and — on phones — share that poster directly to WhatsApp as an image. The website itself can be shared with the campaign caption and link.
 
 Everything runs in the browser. Photos are never uploaded anywhere; the only files that live online are the frame artwork, settings and share message.
 
@@ -10,10 +10,11 @@ Everything runs in the browser. Photos are never uploaded anywhere; the only fil
 
 ### 1. Home — choose a photo
 
-- Wordmark **Kannambathkara Juma Masjid** with the single line **Renovation inauguration** (നവീകരണോദ്ഘാടനം). No date line, no header share icons.
+- Wordmark **Kannambathkara Juma Masjid** only — no subtitle, date line or header share icons.
 - Segmented **മലയാളം / English** selector. Malayalam is the default.
 - The supplied inauguration frame as the single visual, with a centred **Add your photo / ഫോട്ടോ ചേർക്കൂ** prompt in the photo opening. The prompt is a real `<label for="fileInput">`, so tapping opens the phone's native photo picker inside the user gesture.
 - Directly below the frame: **Share page / പേജ് പങ്കിടൂ** and **WhatsApp** buttons. Both share the website with the campaign caption and page link (not a poster).
+- Footer: **© Kannambathkara Juma Masjid 2026 - 2027** (localised in Malayalam). A tiny, faint lock icon sits beside it — that is the only admin link; no admin text is shown.
 
 ### 2. Poster editor — opens after a photo is chosen
 
@@ -21,9 +22,9 @@ Everything runs in the browser. Photos are never uploaded anywhere; the only fil
 - One-finger drag repositions the photo; two-finger pinch, mouse wheel, the − / + buttons or the slider zoom it. No instructional “zoom and pinch” helper line is shown.
 - **Name on the banner / ബാനറിലെ പേര്**: typing updates the ribbon in the live preview immediately. Malayalam and Latin names both work; long names shrink to fit (44 px maximum down to 16 px in the full-size frame).
 - **Download / ഡൗൺലോഡ് ചെയ്യൂ** is the primary full-width button below the controls. It exports **1122 × 1402 JPEG at quality 0.92**.
-- Beneath Download there is exactly one secondary button: **Share on WhatsApp / WhatsApp-ൽ പങ്കിടൂ**. It shares the *finished poster*:
-  - **Phones (Web Share API with files):** generates the JPEG and opens the native share sheet with `files: [poster.jpg]` plus the campaign caption text. Choosing WhatsApp sends the image with the caption. (This is the only web-standard way to attach a generated image — a `wa.me` link can carry text only.)
-  - **Desktop / unsupported browsers:** the JPEG downloads, the caption is copied, and WhatsApp opens with that caption prefilled; attach the downloaded image in WhatsApp to send it. The toast says exactly that.
+- Beneath Download there is exactly one secondary button: **Share on WhatsApp / WhatsApp-ൽ പങ്കിടൂ**. It shares the *finished poster* as an image only:
+  - **Phones (Web Share API with files):** generates the JPEG and opens the native share sheet with `files: [poster.jpg]`. No caption or text is attached; choosing WhatsApp sends just the image. (This is the only web-standard way to attach a generated image — a `wa.me` link can carry text only.)
+  - **Desktop / unsupported browsers:** the JPEG downloads and WhatsApp opens with no prefilled text; attach the downloaded image in WhatsApp to send it. The toast says the image was downloaded and to send just the image.
 - **Change photo / ഫോട്ടോ മാറ്റൂ** swaps the photo without leaving the editor.
 
 The share message is never displayed on the page or on the poster. It is kept in `config.json → shareCaption`, and the page's own URL is appended automatically at the end at share time:
@@ -53,7 +54,7 @@ Checked in Chromium and WebKit (Safari's engine) at 390 × 844, 360 × 740, 320 
 - **Picker:** `<label for="fileInput">` for both Add photo and Change photo; `accept="image/*"`, no `capture`, so the OS offers photo library and camera.
 - **Decoding:** `createImageBitmap` with EXIF orientation first, `<img>` fallback. Photos over 2600 px on the long side are downscaled client-side; files up to 30 MB; JPG, PNG, WebP, HEIC (where the OS decodes it) and other image types are accepted.
 - **Adjusting:** Pointer Events for drag and pinch with `touch-action: none` on the canvas; range slider and ± steppers for one-handed use.
-- **Layout:** `100svh`, safe-area insets, 16 px form inputs (avoids iOS focus zoom), 44 px touch targets, single-column editor on phones. On a 390 × 844 screen both Download and the WhatsApp share button are visible without scrolling; smaller legacy phones may need a short scroll.
+- **Layout:** `100svh`, safe-area insets, 16 px form inputs (avoids iOS focus zoom), 44 px touch targets, single-column editor on phones. On phones the editor preview spans the full available width inside the page padding (about 358 px at a 390 px viewport); the controls, Download and WhatsApp buttons sit below it and scroll naturally.
 - **Export:** `canvas.toBlob('image/jpeg', 0.92)` with a `dataURL` fallback; download uses a temporary `<a download>` blob link.
 - **Performance:** home frame is a 217 KB WebP with PNG fallback; editor interactions redraw a preview-resolution canvas (≤ 1122 px wide, DPR-capped) and only the export renders the full frame.
 
@@ -81,11 +82,21 @@ Serve over HTTP, not `file://` — the page fetches `config.json` and the frame,
 
 Cloudflare Pages and Netlify work equally well. GitHub Pages free soft limits (1 GB site, ~100 GB/month, ~10 builds/hour) are far beyond this page's needs.
 
+### Cloudflare Workers Builds / Pages
+
+The repo includes `wrangler.jsonc` (assets directory `.`) and `.assetsignore` (hides repo-only files) so it can also run as an assets-only Cloudflare Worker:
+
+- Worker **Settings → Builds & Deployments**: build command `exit 0`, deploy command `npx wrangler deploy`, root directory `/`.
+- For a Cloudflare **Pages** project: framework preset **None**, build command `exit 0`, output directory `/`.
+- Do not use a Hugo preset (`npx hugo` / `public`); this is a static site with no build step.
+
+Both setups redeploy automatically on every push to `main`, including commits made by the admin editor.
+
 ---
 
-## Admin editor — hidden in the footer
+## Admin editor — hidden footer link
 
-A small, muted **അഡ്മിൻ / Admin** link is centred at the very bottom of every public page; it opens `admin.html`. There is no admin button in the header or editor.
+The footer shows **© Kannambathkara Juma Masjid 2026 - 2027** with a tiny faint lock icon beside it. That icon is the admin link; the word “Admin” is not displayed anywhere on the public site. It opens `admin.html`.
 
 ### Edit first, credentials only on Publish
 
@@ -98,13 +109,13 @@ A small, muted **അഡ്മിൻ / Admin** link is centred at the very bottom
   - **Photo frame** (`photoRect`): X, Y, Width, Height.
   - **Name text box** (`nameBox`): X, Y, Width, Height.
   - **Frame artwork:** Replace frame image (PNG or WebP, 300–3000 px per side, up to 8 MB, 1122 × 1402 recommended). Photo frame and name text box coordinates scale proportionally to the new artwork.
-  - **WhatsApp share message** (up to 2000 characters; Malayalam, emoji and line breaks preserved). Used for both the poster share and the page share; the site URL is appended automatically at runtime.
+  - **WhatsApp share message** (up to 2000 characters; Malayalam, emoji and line breaks preserved). Used when someone shares the **website page** on WhatsApp / the share sheet; the site URL is appended automatically at runtime. The finished poster's WhatsApp share sends the image only and does not use this message.
   - **Poster file name** (the `.jpg` extension is appended).
   - A transparency warning still appears if the photo window is covered by opaque frame pixels.
 - **Publish changes** is disabled until something actually changes. Pressing it:
   1. Opens a **Connect GitHub to publish** dialog and asks for repository owner, repository name, branch and a fine-grained token. (If a valid token from a previous publish is already stored in this browser, it is reused; if GitHub rejects it, the dialog opens with the error.)
   2. Commits the staged frame (if any) to `assets/frame.<png|webp>`, then `config.json` (with `nameBox`, `photoRect`, `frame`, `shareCaption`, `downloadName`).
-  3. Shows “Published to GitHub. GitHub Pages should refresh within a minute.” with a commit link.
+  3. Shows “Published to GitHub. Your connected host (Cloudflare or GitHub Pages) should refresh within a minute.” with a commit link.
 - **Discard changes** restores the last loaded / last published state in memory (including the original frame preview, photo box and name box) without any network request.
 - **Forget saved token** inside the dialog removes credentials from the browser.
 
@@ -194,7 +205,7 @@ The redesign used the installed [`heydamir/unslop`](https://github.com/heydamir/
 - **Moments.** The supplied inauguration frame is the single rich visual; the visitor's own name appears in its ribbon. Everything around it stays quiet in cream, deep green and a faint jali lattice.
 - **Signature.** A repeating eight-point jali motif (taken from the frame's own pattern) in the limewash background and the empty photo niche, with one deep-green accent reserved for primary actions and active states.
 
-Removed from the previous version: marketing hero, step cards, capsules and badges, orange/purple UI accents, gradients, glows, italic display type, uppercase tracked labels, emoji labels, the date line and header share icons. Added a real two-screen flow, 4 px spacing rhythm, 10 px controls, 16 px panels, hairline borders, weight 500–600 typography, one primary action per screen, a single 8 px entrance rise, a footer-only admin link, and credentials deferred until Publish. The mobile editor preview is sized so both Download and the WhatsApp share button fit the first viewport on a 390 × 844 phone.
+Removed from the previous version: marketing hero, step cards, capsules and badges, orange/purple UI accents, gradients, glows, italic display type, uppercase tracked labels, emoji labels, the header date/title line and header share icons. Added a real two-screen flow, 4 px spacing rhythm, 10 px controls, 16 px panels, hairline borders, weight 500–600 typography, one primary action per screen, a single 8 px entrance rise, a copyright footer with a hidden lock-icon admin link, full-width mobile editor preview, image-only poster sharing, and credentials deferred until Publish.
 
 Credit: **unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir))**, CC BY 4.0 — <https://github.com/heydamir/unslop>.
 
