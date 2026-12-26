@@ -706,9 +706,6 @@ html[lang="ml"] .name-hint {
   font-size: 0.76rem;
   line-height: 1.65;
 }
-.name-hint.is-ready {
-  color: var(--muted);
-}
 
 .btn {
   appearance: none;

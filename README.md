@@ -21,7 +21,7 @@ Everything runs in the browser. Photos are never uploaded anywhere; the only fil
 - Live preview of the frame, photo and typed name.
 - One-finger drag repositions the photo; two-finger pinch, mouse wheel, the − / + buttons or the slider zoom it. No instructional “zoom and pinch” helper line is shown.
 - **Name on the banner / ബാനറിലെ പേര്**: required. Typing updates the ribbon in the live preview immediately. Malayalam and Latin names both work; long names shrink to fit (44 px maximum down to 16 px in the full-size frame).
-- **Download** and the poster **WhatsApp** button stay disabled until a non-blank name is entered. A helper line under the name field switches from “Enter a name to enable download and sharing” to a confirmation once a name is added; whitespace-only input does not count.
+- **Download** and the poster **WhatsApp** button stay disabled until a non-blank name is entered. A helper line under the name field says “Enter a name to enable download and sharing” while the field is empty, and disappears as soon as a real name is typed; whitespace-only input keeps it visible. No “ready” confirmation message is shown after typing.
 - **Download / ഡൗൺലോഡ് ചെയ്യൂ** is the primary full-width button below the controls. It exports **1122 × 1402 JPEG at quality 0.92**.
 - Beneath Download there is exactly one secondary button: **Share on WhatsApp / WhatsApp-ൽ പങ്കിടൂ**. It shares the *finished poster* as an image only:
   - **Phones (Web Share API with files):** generates the JPEG and opens the native share sheet with `files: [poster.jpg]`. No caption or text is attached; choosing WhatsApp sends just the image. (This is the only web-standard way to attach a generated image — a `wa.me` link can carry text only.)
@@ -196,6 +196,81 @@ Both scripts need only Python 3 + Pillow. The icon set is built from the supplie
 
 ---
 
+## Optional: see who downloaded/shared and how many (free)
+
+Two separate things you may want to measure:
+
+1. **How many people visited the page** (no names): turn on **Cloudflare Web Analytics** for the Pages/Workers project in the Cloudflare dashboard. It is free and privacy-first, and gives page views, visitors and referrers.
+2. **Which names downloaded or shared a poster** (and how many): the site has an optional, off-by-default **Google Sheet usage log**. When enabled, a row is appended only after a poster is successfully downloaded or shared to WhatsApp. Each row contains:
+
+   ```text
+   Timestamp | Name | Action (download / whatsapp_share) | Visitor ID | Page
+   ```
+
+   It does **not** send the photo, the caption, or any browsing history. The Visitor ID is a random ID kept in the visitor's browser so you can count distinct devices. Typed names are not verified — two people with the same name count as one under `COUNTUNIQUE(Name)`. Visitors who only browse, or type a name but never download/share, are not logged.
+
+### Enable it (about 3 minutes, free)
+
+1. Create a Google Sheet, e.g. **KJM Poster Usage**.
+2. In the sheet: **Extensions → Apps Script**, delete the placeholder and paste:
+
+   ```javascript
+   function doPost(e) {
+     try {
+       const data = JSON.parse(e.postData.contents);
+       const lock = LockService.getScriptLock();
+       lock.waitLock(5000);
+       try {
+         const ss = SpreadsheetApp.getActiveSpreadsheet();
+         const sheet = ss.getSheetByName('Usage') || ss.insertSheet('Usage');
+         if (sheet.getLastRow() === 0) {
+           sheet.appendRow(['Timestamp', 'Name', 'Action', 'Visitor ID', 'Page']);
+         }
+         sheet.appendRow([
+           new Date(),
+           String(data.name || '').slice(0, 60),
+           String(data.action || '').slice(0, 30),
+           String(data.visitor || '').slice(0, 40),
+           String(data.page || '').slice(0, 300),
+         ]);
+       } finally {
+         lock.releaseLock();
+       }
+     } catch (err) {}
+     return ContentService.createTextOutput('ok');
+   }
+   ```
+
+3. **Deploy → New deployment → Web app**
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+   - Deploy, approve the authorization prompt, and copy the Web App URL ending in `/exec`.
+4. Open `analytics-config.js` in the repo (GitHub web editor or locally) and paste it:
+
+   ```javascript
+   window.KJM_USAGE_LOG_URL = "https://script.google.com/macros/s/…/exec";
+   ```
+
+   Commit the change. Cloudflare redeploys in about a minute. (The admin editor does not touch this file, so future frame/caption publishes keep the endpoint.)
+5. Make a test poster with a name, download it, and check the **Usage** tab of your sheet — a new row appears in a few seconds.
+
+To turn logging off again, set the URL back to `""` and commit.
+
+### Counting in Google Sheets
+
+| What | Formula (assuming rows start at 2) |
+| --- | --- |
+| Total completed uses | `=COUNTA(B2:B)` |
+| Unique names | `=COUNTUNIQUE(B2:B)` |
+| Unique devices | `=COUNTUNIQUE(D2:D)` |
+| Downloads | `=COUNTIF(C2:C,"download")` |
+| WhatsApp shares | `=COUNTIF(C2:C,"whatsapp_share")` |
+| Per-name breakdown | Insert → Pivot table: Rows = `Name`, Columns = `Action`, Values = `COUNTA(Action)` |
+
+> The Apps Script URL is visible in the public `analytics-config.js` file. It is fine for a community counter, but treat rows as unverified (anyone could technically post to the endpoint). Do not put secrets in the sheet. Leave the URL empty to collect nothing.
+
+---
+
 ## Design direction (unslop pass)
 
 The redesign used the installed [`heydamir/unslop`](https://github.com/heydamir/unslop) skill (15.8K installs, 34K+ stars). Its five-line direction for this page:
@@ -220,6 +295,7 @@ Credit: **unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir))**, CC
 ├── admin.html                  # Frame editor + publish credentials dialog
 ├── i18n.js                     # Malayalam + English interface strings
 ├── app.js                      # Upload, pan/zoom, canvas, name ribbon, export, sharing
+├── analytics-config.js         # Optional Google Sheet usage-log URL (empty = off)
 ├── admin.js                    # Local draft editor, overlays, GitHub publish
 ├── styles.css                  # Public page styles (mobile-first)
 ├── admin.css                   # Admin styles + dialog

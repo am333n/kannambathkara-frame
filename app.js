@@ -38,8 +38,6 @@
     zoomOutput: $("#zoomOutput"),
     nameInput: $("#nameInput"),
     nameHint: $("#nameHint"),
-    nameRequiredText: $("#nameRequiredText"),
-    nameReadyText: $("#nameReadyText"),
     downloadBtn: $("#downloadBtn"),
     downloadLabel: $("#downloadLabel"),
     sharePosterBtn: $("#sharePosterBtn"),
@@ -198,6 +196,49 @@
       return url.toString();
     } catch (_) {
       return window.location.href.split(/[?#]/)[0];
+    }
+  }
+
+  function getVisitorId() {
+    try {
+      let id = window.localStorage.getItem("kjm.visitor");
+      if (!id) {
+        id = (window.crypto && typeof window.crypto.randomUUID === "function")
+          ? window.crypto.randomUUID()
+          : `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+        window.localStorage.setItem("kjm.visitor", id);
+      }
+      return id;
+    } catch (_) {
+      return "";
+    }
+  }
+
+  // Optional: when analytics-config.js contains a Google Apps Script Web App URL,
+  // log completed poster actions (name + action + timestamp) to a Google Sheet.
+  // No photo, caption, or browsing data is sent; with the URL empty this is a no-op.
+  function logUsage(action) {
+    const endpoint = typeof window.KJM_USAGE_LOG_URL === "string" ? window.KJM_USAGE_LOG_URL.trim() : "";
+    const name = state.name.trim();
+    if (!endpoint || !name) return;
+
+    try {
+      const body = JSON.stringify({
+        name,
+        action,
+        visitor: getVisitorId(),
+        page: getSiteUrl(),
+        at: new Date().toISOString(),
+      });
+      fetch(endpoint, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body,
+        keepalive: true,
+      }).catch(() => {});
+    } catch (_) {
+      /* never block sharing/downloading because logging failed */
     }
   }
 
@@ -513,9 +554,7 @@
     const blocked = !state.photo || !state.frame || !hasName || state.exporting || state.photoLoading;
     els.downloadBtn.disabled = blocked;
     els.sharePosterBtn.disabled = blocked;
-    els.nameRequiredText.hidden = hasName;
-    els.nameReadyText.hidden = !hasName;
-    els.nameHint.classList.toggle("is-ready", hasName);
+    els.nameHint.hidden = hasName;
   }
 
   function resetToHome() {
@@ -1013,6 +1052,7 @@
     try {
       const blob = await buildPosterBlob();
       triggerDownload(blob, posterFileName());
+      logUsage("download");
       toast(t("toastDownloaded"), false, 3000);
     } catch (error) {
       console.warn("Poster export failed", error);
@@ -1052,6 +1092,7 @@
             throw new Error("cannot-share-files");
           }
           await navigator.share(payload);
+          logUsage("whatsapp_share");
           toast(t("toastPosterShared"), false, 2600);
           return;
         } catch (error) {
@@ -1084,6 +1125,7 @@
         }
       }
 
+      logUsage("whatsapp_share");
       toast(t("toastPosterFallback"), false, 6000);
     } catch (error) {
       console.warn("Poster share failed", error);
