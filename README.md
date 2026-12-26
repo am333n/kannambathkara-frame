@@ -215,6 +215,10 @@ Two separate things you may want to measure:
 2. In the sheet: **Extensions → Apps Script**, delete the placeholder and paste:
 
    ```javascript
+   function doGet() {
+     return ContentService.createTextOutput('KJM usage log is running');
+   }
+
    function doPost(e) {
      try {
        const data = JSON.parse(e.postData.contents);
@@ -245,6 +249,7 @@ Two separate things you may want to measure:
    - Execute as: **Me**
    - Who has access: **Anyone**
    - Deploy, approve the authorization prompt, and copy the Web App URL ending in `/exec`.
+   - Opening that URL in a browser should show `KJM usage log is running`. If it shows a script error, fix the code and redeploy a new version.
 4. Open `analytics-config.js` in the repo (GitHub web editor or locally) and paste it:
 
    ```javascript
